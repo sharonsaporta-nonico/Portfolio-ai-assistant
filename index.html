@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sharon Saporta - Portfolio Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #f7f5f4 0%, #e7e2df 50%, #d6ccc2 100%);
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(196, 181, 169, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(161, 136, 127, 0.1) 0%, transparent 50%);
+            background-size: 400px 400px, 300px 300px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            box-shadow: 
+                0 25px 50px rgba(101, 84, 76, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            overflow: hidden;
+            animation: slideIn 0.8s ease-out;
+            border: 1px solid rgba(218, 207, 199, 0.3);
+            position: relative;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                rgba(196, 181, 169, 0.3) 0%, 
+                rgba(225, 190, 184, 0.6) 25%, 
+                rgba(161, 136, 127, 0.8) 50%, 
+                rgba(225, 190, 184, 0.6) 75%, 
+                rgba(196, 181, 169, 0.3) 100%);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #65544c, #4a3f3a);
+            color: #f7f5f4;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(247, 245, 244, 0.03) 2px,
+                    rgba(247, 245, 244, 0.03) 4px
+                );
+            opacity: 0.5;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 12px;
+            font-weight: 300;
+            font-family: 'Georgia', serif;
+            letter-spacing: -0.5px;
+            color: #f7f5f4;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            color: #e1beb8;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(225, 190, 184, 0.25);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 1px solid rgba(225, 190, 184, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #e1beb8;
+            border-radius: 50%;
+            animation: pulse 2.5s infinite ease-in-out;
+            box-shadow: 0 0 10px rgba(225, 190, 184, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.6;
+                transform: scale(1.1);
+            }
+        }
+
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.assistant {
+            text-align: left;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .user .message-bubble {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            margin-left: auto;
+        }
+
+        .assistant .message-bubble {
+            background: #f8f9fa;
+            color: #2c3e50;
+            border: 1px solid #e9ecef;
+        }
+
+        .suggested-questions {
+            padding: 25px;
+            background: linear-gradient(135deg, #fcfaf9, #f5f1ee);
+            border-top: 1px solid rgba(196, 181, 169, 0.2);
+            position: relative;
+        }
+
+        .suggested-questions::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 25px;
+            right: 25px;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(196, 181, 169, 0.3) 50%, 
+                transparent 100%);
+        }
+
+        .suggested-questions h3 {
+            color: #65544c;
+            margin-bottom: 18px;
+            font-size: 1.15em;
+            font-family: 'Georgia', serif;
+            font-weight: 400;
+        }
+
+        .question-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .question-btn {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1.5px solid rgba(161, 136, 127, 0.4);
+            color: #65544c;
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-size: 0.9em;
+            font-family: 'Segoe UI', sans-serif;
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(225, 190, 184, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .question-btn:hover {
+            background: rgba(225, 190, 184, 0.2);
+            color: #4a3f3a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(161, 136, 127, 0.25);
+            border-color: rgba(161, 136, 127, 0.6);
+        }
+
+        .question-btn:hover::before {
+            left: 100%;
+        }
+
+        .input-container {
+            padding: 25px;
+            border-top: 1px solid rgba(196, 181, 169, 0.2);
+            background: linear-gradient(135deg, #ffffff, #fcfaf9);
+            position: relative;
+        }
+
+        .input-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 25px;
+            right: 25px;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(196, 181, 169, 0.3) 50%, 
+                transparent 100%);
+        }
+
+        .input-box {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 14px 22px;
+            border: 1.5px solid rgba(196, 181, 169, 0.3);
+            border-radius: 30px;
+            outline: none;
+            font-size: 1em;
+            font-family: 'Segoe UI', sans-serif;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            color: #4a3f3a;
+        }
+
+        .input-field:focus {
+            border-color: rgba(161, 136, 127, 0.6);
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 0 3px rgba(225, 190, 184, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: rgba(101, 84, 76, 0.6);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #a1887f, #8d6e63);
+            color: #f7f5f4;
+            border: none;
+            padding: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(161, 136, 127, 0.3);
+        }
+
+        .send-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(247, 245, 244, 0.2);
+            border-radius: 50%;
+            transition: all 0.4s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(161, 136, 127, 0.4);
+        }
+
+        .send-btn:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #f7f5f4, #ede7e1);
+            border: 1px solid rgba(196, 181, 169, 0.2);
+            border-radius: 20px;
+            border-bottom-left-radius: 8px;
+            margin-bottom: 20px;
+            width: fit-content;
+            box-shadow: 0 2px 8px rgba(101, 84, 76, 0.1);
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #a1887f;
+            border-radius: 50%;
+            animation: typing 1.6s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.3s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { 
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+            30% { 
+                transform: translateY(-8px);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .question-buttons {
+                flex-direction: column;
+            }
+            
+            .question-btn {
+                text-align: center;
+            }
+            
+            .message-bubble {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>Sharon Saporta</h1>
+                <p>UX Designer • Educator • Creative Thinker</p>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>AI Assistant Online</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="messages" id="messages">
+                <div class="message assistant">
+                    <div class="message-bubble">
+                        Hi! I'm Sharon's AI assistant. I'm here to tell you about Sharon's background, experience, and why she'd be a great fit for design education roles. Feel free to ask me anything, or click one of the suggested questions below!
+                    </div>
+                </div>
+            </div>
+
+            <div class="suggested-questions">
+                <h3>💡 Try asking me about:</h3>
+                <div class="question-buttons">
+                    <button class="question-btn" onclick="askQuestion('What makes Sharon passionate about teaching design?')">Teaching Passion</button>
+                    <button class="question-btn" onclick="askQuestion('Tell me about Sharon\'s UX design experience')">UX Experience</button>
+                    <button class="question-btn" onclick="askQuestion('What are Sharon\'s key projects?')">Key Projects</button>
+                    <button class="question-btn" onclick="askQuestion('Why would Sharon be good for a design professor role?')">Professor Fit</button>
+                    <button class="question-btn" onclick="askQuestion('What is Sharon studying now?')">Current Studies</button>
+                    <button class="question-btn" onclick="askQuestion('Tell me about her business experience')">Business Experience</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <div class="input-box">
+                <input type="text" class="input-field" id="userInput" placeholder="Ask me anything about Sharon..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const responses = {
+            // Teaching and Education
+            'teaching': "Sharon is a designer and educator with over two decades of immersive experience who has a genuine passion for inspiring and guiding students in their educational journey. She's been a professor at Humber Polytechnic for 8 years, bringing a wealth of practical knowledge from the industry to the academic sphere. What drives her is the incredible fulfillment she gets from working with students and the positive energy she brings to the classroom, which she believes makes a real difference. She consistently pushes the boundaries of design while helping students develop both technical skills and creative thinking abilities.",
+            
+            'passion': "Sharon's passion for teaching comes from genuinely enjoying the work and the energy that students bring to the classroom. After 8 years at Humber Polytechnic, she still finds it incredibly fulfilling to guide students through their creative journey. She brings positive energy to every class, which she feels makes a significant difference in student engagement and learning. Her ideal next step is moving to a full-time professor role at a college because teaching is where her heart truly lies.",
+            
+            'professor': "Sharon's ideal next career step is becoming a full-time college professor, and she's perfectly positioned for this role. With 8 years of experience at Humber Polytechnic, she's refined her teaching methods and earned a Teaching Effectiveness Certificate. What sets her apart is the positive energy she brings to the classroom - she genuinely enjoys teaching and believes this enthusiasm is contagious. Her 20 years of diverse industry experience gives students real-world context, from freelancing to working at major corporations like Scotiabank and Telus, to running her own businesses. She understands what students need to succeed in the design industry.",
+            
+            // UX and Design Experience
+            'ux': "During Sharon's years at Scotiabank as Senior UX Designer, she was involved in numerous projects ranging from mobile applications to internal tools and the onboarding process for Scotia iTRADE. Whether working on big or small projects, she handled both user interface design and user experience - figuring out user flows, creating wireframes, and developing prototypes. She's skilled in the complete UX process and has experience with tools like Figma, XD, Sketch, and Axure. She also worked at Telus creating mobile web experiences and has tackled projects ranging from e-learning platforms to mobile apps for major brands.",
+            
+            'experience': "With over two decades of immersive experience in graphic and user experience design, Sharon brings a wealth of practical knowledge from diverse contexts. She's worked as a freelancer, as an in-house designer at large corporations like Scotiabank and Telus, on contracts at advertising agencies like McCann Erickson, and started her own Etsy shop. Throughout her career, she has played a pivotal role in shaping the visual and interactive landscapes of numerous high-profile projects. Her work reflects not only her keen understanding of design principles but also her deep commitment to creating user-centric experiences that resonate with diverse audiences.",
+            
+            'skills': "Sharon specializes in User Experience and Interaction Design with expertise in art direction, web, mobile, apps, social media, e-marketing, print, and illustration. Her technical skills include UX/UI design (Figma, XD, Sketch), visual design (Photoshop, Illustrator), and prototyping (Axure). What sets her apart is her strong ability to translate business objectives into effective creative deliverables. Her over two decades of immersive experience across diverse contexts - from freelancing to corporate work to agency contracts to teaching - means she understands design from every business angle and can create user-centric experiences that resonate with diverse audiences.",
+            
+            // Projects and Impact
+            'projects': "Throughout her career, Sharon has played a pivotal role in shaping the visual and interactive landscapes of numerous high-profile projects. At Scotiabank, she was involved in everything from mobile applications to internal tools to the Scotia iTRADE onboarding process, handling user interface design, user flows, wireframes, and prototyping. Her work consistently reflects her keen understanding of design principles and deep commitment to creating user-centric experiences that resonate with diverse audiences. She has a strong ability to translate business objectives into effective creative deliverables, whether working on e-learning applications for BlackBerry, mobile interfaces for ESPN and VH1, or brand campaigns for major clients.",
+            
+            'impact': "Sharon's work at Scotiabank impacted thousands of users through her designs for Scotia iTRADE and other wealth management platforms. From big projects like mobile applications to smaller internal tools, each project improved user experience and business outcomes. In education, she's shaped hundreds of students over 8 years at Humber Polytechnic, preparing them for successful design careers with real-world knowledge from her 20 years of industry experience. Her positive classroom energy has made learning more engaging and effective for countless students.",
+            
+            // Current and Future
+            'studying': "Sharon is currently pursuing a Master of Digital Experience Innovation (MDEI) for 2025-2026, which shows her commitment to staying at the forefront of digital design trends. This advanced degree will deepen her expertise in emerging technologies, user experience research, and innovation methodologies - perfect for preparing students for the future of design while supporting her goal of becoming a full-time college professor.",
+            
+            'business': "Sharon has diverse business experience across multiple contexts. She successfully ran Nonico Design studio for 6 years (2005-2011), managing everything from client relationships to project delivery. She's worked on contracts at advertising agencies like McCann Erickson, giving her agency experience. Currently, she runs North Hill Judaic, a successful Etsy shop that's taught her e-commerce, product design, and digital marketing. This entrepreneurial experience, combined with her corporate work at Scotiabank and Telus, gives her a complete business perspective that enriches her teaching.",
+            
+            // Why Sharon fits
+            'fit': "Sharon's ideal next step is becoming a full-time college professor, and she's uniquely qualified for this role. With 8 years at Humber Polytechnic, she's proven she genuinely enjoys teaching and brings positive energy to the classroom - something she believes makes a real difference in student learning. Her 20 years of diverse industry experience spans freelancing, corporate work at Scotiabank and Telus, agency contracts, and entrepreneurship. This breadth means she can teach students about every aspect of the design industry. She's also continuously learning through her MDEI studies, ensuring she stays current with emerging trends and technologies."
+        };
+
+        function findBestResponse(question) {
+            const q = question.toLowerCase();
+            
+            // Direct keyword matching
+            if (q.includes('teach') || q.includes('professor') || q.includes('education') || q.includes('student')) {
+                if (q.includes('passion') || q.includes('why') || q.includes('love')) {
+                    return responses.passion;
+                }
+                return responses.teaching;
+            }
+            
+            if (q.includes('ux') || q.includes('user experience') || q.includes('design experience')) {
+                return responses.ux;
+            }
+            
+            if (q.includes('experience') || q.includes('background') || q.includes('skills')) {
+                return responses.experience;
+            }
+            
+            if (q.includes('project') || q.includes('work') || q.includes('portfolio')) {
+                return responses.projects;
+            }
+            
+            if (q.includes('study') || q.includes('learning') || q.includes('degree') || q.includes('mdei')) {
+                return responses.studying;
+            }
+            
+            if (q.includes('business') || q.includes('entrepreneur') || q.includes('studio') || q.includes('etsy')) {
+                return responses.business;
+            }
+            
+            if (q.includes('fit') || q.includes('good') || q.includes('suitable') || q.includes('hire')) {
+                return responses.fit;
+            }
+            
+            if (q.includes('passion') || q.includes('love') || q.includes('enjoy')) {
+                return responses.passion;
+            }
+            
+            if (q.includes('impact') || q.includes('achievement') || q.includes('success')) {
+                return responses.impact;
+            }
+            
+            // Default response
+            return "I'd be happy to tell you more about Sharon! She's a passionate design educator with 8 years of teaching experience at Humber College and extensive industry background in UX design. Try asking me about her teaching philosophy, UX experience, key projects, or why she'd be great for a design professor role. What would you like to know specifically?";
+        }
+
+        function addMessage(content, isUser = false) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.textContent = content;
+            
+            messageDiv.appendChild(bubbleDiv);
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesDiv = document.getElementById('messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            messagesDiv.appendChild(typingDiv);
+            typingDiv.style.display = 'block';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingDiv = document.getElementById('typing-indicator');
+            if (typingDiv) {
+                typingDiv.remove();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            addMessage(question, true);
+            input.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = findBestResponse(question);
+                addMessage(response);
+            }, 1500);
+        }
+
+        function askQuestion(question) {
+            document.getElementById('userInput').value = question;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Focus on input when page loads
+        window.onload = function() {
+            document.getElementById('userInput').focus();
+        }
+    </script>
+</body>
+</html>
